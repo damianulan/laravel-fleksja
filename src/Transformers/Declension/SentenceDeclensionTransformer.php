@@ -11,13 +11,13 @@ use Fleksja\Enums\GrammaticalGender;
 final class SentenceDeclensionTransformer extends AbstractDeclensionTransformer
 {
     /** @var list<string> */
-    private const UNINFLECTED_TOKENS = [
+    private const array UNINFLECTED_TOKENS = [
         'a', 'albo', 'ale', 'ani', 'bez', 'bo', 'czy', 'dla', 'do', 'i', 'lub', 'na',
         'nad', 'o', 'od', 'oraz', 'po', 'pod', 'przed', 'przez', 'u', 'w', 'we', 'z', 'za', 'ze',
     ];
 
     /** @var list<string> */
-    private const COMMON_FINITE_VERBS = [
+    private const array COMMON_FINITE_VERBS = [
         'badam', 'badamy', 'czytam', 'czytamy', 'jest', 'kocham', 'kochamy', 'lubię',
         'lubimy', 'mam', 'mamy', 'nienawidzę', 'nienawidzimy', 'oglądam', 'oglądamy',
         'opisuję', 'opisujemy', 'podziwiam', 'podziwiamy', 'poznaję', 'poznajemy',

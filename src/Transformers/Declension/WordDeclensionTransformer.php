@@ -16,7 +16,7 @@ final class WordDeclensionTransformer extends AbstractDeclensionTransformer
      *
      * @var array<string, array{string, string, string, string, string, string}>
      */
-    private const WORDS = [
+    private const array WORDS = [
         // Masculine animate nouns.
         'brat' => ['brata', 'bratu', 'brata', 'bratem', 'bracie', 'bracie'],
         'chłopiec' => ['chłopca', 'chłopcu', 'chłopca', 'chłopcem', 'chłopcu', 'chłopcze'],
@@ -88,33 +88,33 @@ final class WordDeclensionTransformer extends AbstractDeclensionTransformer
     ];
 
     /** @var list<string> */
-    private const INDECLINABLE_WORDS = [
+    private const array INDECLINABLE_WORDS = [
         'akwarium', 'centrum', 'forum', 'gimnazjum', 'hobby', 'jury', 'kakao', 'kiwi',
         'laboratorium', 'liceum', 'maksimum', 'menu', 'minimum', 'muzeum', 'referendum',
         'salami', 'spaghetti', 'stadium', 'tabu',
     ];
 
     /** @var list<string> */
-    private const ADJECTIVE_WORDS = [
+    private const array ADJECTIVE_WORDS = [
         'dobra', 'dobre', 'duża', 'duże', 'mała', 'małe', 'nowa', 'nowe', 'stara', 'stare',
     ];
 
     /** @var list<string> */
-    private const FEMININE_WORDS = [
+    private const array FEMININE_WORDS = [
         'dłoń', 'historia', 'kość', 'krew', 'miłość', 'mysz', 'noc', 'nadzieja',
         'noga', 'ręka', 'rzecz', 'twarz', 'wieś',
     ];
 
     /** @var list<string> */
-    private const MASCULINE_A_WORDS = ['kierowca', 'kolega', 'mężczyzna', 'poeta', 'sędzia', 'tata'];
+    private const array MASCULINE_A_WORDS = ['kierowca', 'kolega', 'mężczyzna', 'poeta', 'sędzia', 'tata'];
 
     /** @var list<string> */
-    private const NEUTER_WORDS = [
+    private const array NEUTER_WORDS = [
         'imię', 'krzesło', 'miasto', 'radio', 'światło', 'zwierzę',
     ];
 
     /** @var list<string> */
-    private const ANIMATE_WORDS = [
+    private const array ANIMATE_WORDS = [
         'brat', 'chłopiec', 'człowiek', 'kierowca', 'kolega', 'kot', 'koń', 'lekarz',
         'mężczyzna', 'niedźwiedź', 'ojciec', 'pan', 'pies', 'poeta', 'ptak', 'sędzia',
         'student', 'tata',

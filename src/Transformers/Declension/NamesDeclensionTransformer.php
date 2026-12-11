@@ -14,7 +14,7 @@ final class NamesDeclensionTransformer extends AbstractDeclensionTransformer
      *
      * @var array<string, array{string, string, string, string, string, string}>
      */
-    private const GIVEN_NAMES = [
+    private const array GIVEN_NAMES = [
         'agnieszka' => ['agnieszki', 'agnieszce', 'agnieszkę', 'agnieszką', 'agnieszce', 'agnieszko'],
         'aleksandra' => ['aleksandry', 'aleksandrze', 'aleksandrę', 'aleksandrą', 'aleksandrze', 'aleksandro'],
         'alicja' => ['alicji', 'alicji', 'alicję', 'alicją', 'alicji', 'alicjo'],
@@ -92,10 +92,10 @@ final class NamesDeclensionTransformer extends AbstractDeclensionTransformer
     ];
 
     /** @var list<string> */
-    private const MALE_NAMES_ENDING_A = ['barnaba', 'bonawentura', 'jarema', 'kosma', 'kuba', 'misza'];
+    private const array MALE_NAMES_ENDING_A = ['barnaba', 'bonawentura', 'jarema', 'kosma', 'kuba', 'misza'];
 
     /** @var list<string> */
-    private const INDECLINABLE_FEMALE_NAMES = [
+    private const array INDECLINABLE_FEMALE_NAMES = [
         'abigail', 'astrid', 'beatrycze', 'carmen', 'chloe', 'chloé', 'daisy', 'dolores',
         'doris', 'edith', 'emily', 'heidi', 'ines', 'inés', 'inez', 'ingrid', 'isabel',
         'karmen', 'karin', 'lili', 'liv', 'margot', 'marie', 'mercedes', 'miriam',
@@ -103,17 +103,17 @@ final class NamesDeclensionTransformer extends AbstractDeclensionTransformer
     ];
 
     /** @var list<string> */
-    private const AMBIGUOUS_GIVEN_NAMES = ['nikita', 'sasza'];
+    private const array AMBIGUOUS_GIVEN_NAMES = ['nikita', 'sasza'];
 
     /** @var list<string> */
-    private const ADJECTIVAL_FEMALE_SURNAMES = [
+    private const array ADJECTIVAL_FEMALE_SURNAMES = [
         'cudna', 'dolna', 'drobna', 'dymna', 'górna', 'jasna', 'krótka', 'lekka',
         'leśna', 'nadolna', 'niska', 'polna', 'równa', 'słodka', 'wierna', 'wielka',
         'wolna', 'wysoka', 'zielona', 'zimna',
     ];
 
     /** @var array<string, array{string, string, string, string, string, string}> */
-    private const SURNAME_EXCEPTIONS = [
+    private const array SURNAME_EXCEPTIONS = [
         'bieńko' => ['bieńka', 'bieńkowi', 'bieńka', 'bieńkiem', 'bieńku', 'bieńko'],
         'kopeć' => ['kopcia', 'kopciowi', 'kopcia', 'kopciem', 'kopciu', 'kopciu'],
         'mróz' => ['mroza', 'mrozowi', 'mroza', 'mrozem', 'mrozie', 'mrozie'],
