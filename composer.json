@@ -1,7 +1,8 @@
 {
   "name": "damianulan/laravel-fleksja",
   "type": "library",
-  "description": "Polish grammar string manipulation package. It handles decletion, and verb conjugations.",
+  "version": "0.0.0",
+  "description": "Polish grammar string manipulation package. It handles declension, and verb conjugations.",
   "keywords": [
     "laravel",
     "grammar",
@@ -21,14 +22,13 @@
   "require": {
     "php": "^8.4",
     "ext-json": "*",
-    "illuminate/support": "^11.0|^12.0|^13.0",
-    "mews/purifier": "^3.4"
+    "ext-mbstring": "*",
+    "illuminate/support": "^11.0|^12.0|^13.0"
   },
   "require-dev": {
     "mockery/mockery": "^1.5",
     "phpunit/phpunit": "^11.0|^12.0|^13.0",
     "laravel/pint": "^1.0",
-    "larastan/larastan": "^3.0",
     "nunomaduro/collision": "^8.6",
     "pestphp/pest": "*",
     "pestphp/pest-plugin-type-coverage": "^5.0"
@@ -51,6 +51,13 @@
   },
   "scripts": {
     "test": "vendor/bin/phpunit"
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "allow-plugins": {
+      "pestphp/pest-plugin": true
+    }
   },
   "extra": {
     "laravel": {
