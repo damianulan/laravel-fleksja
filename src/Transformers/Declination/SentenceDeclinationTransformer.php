@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Transformers;
+namespace Fleksja\Transformers\Declination\Declination;
 
 use Fleksja\Abstracts\AbstractDeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;

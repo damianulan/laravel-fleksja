@@ -6,9 +6,9 @@ namespace Fleksja\Services\Declination;
 
 use Fleksja\Contracts\DeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\NamesDeclinationTransformer;
-use Fleksja\Transformers\SentenceDeclinationTransformer;
-use Fleksja\Transformers\WordDeclinationTransformer;
+use Fleksja\Transformers\Declination\NamesDeclinationTransformer;
+use Fleksja\Transformers\Declination\SentenceDeclinationTransformer;
+use Fleksja\Transformers\Declination\WordDeclinationTransformer;
 
 class DeclinationService
 {

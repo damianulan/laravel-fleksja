@@ -6,7 +6,7 @@ namespace Fleksja\Tests\Transformers;
 
 use Fleksja\Contracts\DeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\WordDeclinationTransformer;
+use Fleksja\Transformers\Declination\WordDeclinationTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
