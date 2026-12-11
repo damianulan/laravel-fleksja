@@ -41,14 +41,37 @@ Fleksja::vocative('kot');       // kocie
 
 The available methods correspond to the six non-nominative Polish cases:
 
-| Method | Polish case | Question |
-| --- | --- | --- |
-| `genitive()` | dopełniacz | kogo? czego? |
-| `dative()` | celownik | komu? czemu? |
-| `accusative()` | biernik | kogo? co? |
-| `instrumental()` | narzędnik | z kim? z czym? |
-| `locative()` | miejscownik | o kim? o czym? |
-| `vocative()` | wołacz | o! |
+| Facade method | Helper | Polish case | Question |
+| --- | --- | --- | --- |
+| `genitive()` | `str_genitive()` | dopełniacz | kogo? czego? |
+| `dative()` | `str_dative()` | celownik | komu? czemu? |
+| `accusative()` | `str_accusative()` | biernik | kogo? co? |
+| `instrumental()` | `str_instrumental()` | narzędnik | z kim? z czym? |
+| `locative()` | `str_locative()` | miejscownik | o kim? o czym? |
+| `vocative()` | `str_vocative()` | wołacz | o! |
+
+### Helper functions
+
+The package registers global helper functions through Composer. They can be used
+without importing the facade and return the same results as the corresponding
+facade methods:
+
+```php
+str_genitive('kot');       // kota
+str_dative('kot');         // kotu
+str_accusative('kot');     // kota
+str_instrumental('kot');   // kotem
+str_locative('kot');       // kocie
+str_vocative('kot');       // kocie
+```
+
+Helpers support words, names, and phrases just like the facade:
+
+```php
+str_genitive('Jan Kowalski');          // Jana Kowalskiego
+str_instrumental('Anna Kowalska');     // Anną Kowalską
+str_genitive('Historia naturalna');    // Historii naturalnej
+```
 
 ### Names
 
