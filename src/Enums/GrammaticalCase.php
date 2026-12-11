@@ -39,4 +39,27 @@ enum GrammaticalCase: string
             self::Nominative => throw new \LogicException('Nominative has no declined form.'),
         };
     }
+
+    /**
+     * @return self[]
+     */
+    public static function workingCases(): array
+    {
+        return [
+            self::Genitive,
+            self::Dative,
+            self::Accusative,
+            self::Instrumental,
+            self::Locative,
+            self::Vocative
+        ];
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function workingValues(): array
+    {
+        return array_map(fn(self $case): string => $case->value, self::workingCases());
+    }
 }

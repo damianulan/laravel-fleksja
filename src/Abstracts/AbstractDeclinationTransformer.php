@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Transformers;
+namespace Fleksja\Abstracts;
 
 use Fleksja\Contracts\DeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
@@ -10,6 +10,8 @@ use Fleksja\Enums\GrammaticalGender;
 
 abstract class AbstractDeclinationTransformer implements DeclinationTransformer
 {
+    abstract public function transform(string $text, GrammaticalCase $case): string;
+
     public function genitive(string $text): string
     {
         return $this->transform($text, GrammaticalCase::Genitive);
@@ -74,7 +76,7 @@ abstract class AbstractDeclinationTransformer implements DeclinationTransformer
             GrammaticalCase::Instrumental => $obliqueStem . (preg_match('/[kg]$/u', $stem) === 1 ? 'iem' : 'em'),
             GrammaticalCase::Locative, GrammaticalCase::Vocative => $hasSoftFinalConsonant
                 ? $obliqueStem . 'u'
-                : $this->locative($stem),
+                : $this->locativeStem($stem),
             default => $word,
         };
     }

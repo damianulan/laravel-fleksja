@@ -26,6 +26,14 @@ final class WordDeclinationTransformerTest extends TestCase
         self::assertInstanceOf(DeclinationTransformer::class, new WordDeclinationTransformer);
     }
 
+    public function testTransformUsesTextAsNamedParameter(): void
+    {
+        self::assertSame(
+            'kota',
+            (new WordDeclinationTransformer)->transform(text: 'kot', case: GrammaticalCase::Genitive),
+        );
+    }
+
     /** @return iterable<string, array{string, GrammaticalCase, string}> */
     public static function words(): iterable
     {

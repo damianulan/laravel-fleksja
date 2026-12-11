@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fleksja\Transformers;
 
+use Fleksja\Abstracts\AbstractDeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
 use Fleksja\Enums\GrammaticalGender;
 
@@ -24,25 +25,25 @@ final class SentenceDeclinationTransformer extends AbstractDeclinationTransforme
     ];
 
     public function __construct(
-        private readonly WordDeclinationTransformer $words = new WordDeclinationTransformer,
+        private readonly WordDeclinationTransformer $words
     ) {}
 
-    public function transform(string $sentence, GrammaticalCase $case): string
+    public function transform(string $text, GrammaticalCase $case): string
     {
-        if ($case === GrammaticalCase::Nominative || trim($sentence) === '' || ! $this->containsLetter($sentence)) {
-            return $sentence;
+        if ($case === GrammaticalCase::Nominative || trim($text) === '' || ! $this->containsLetter($text)) {
+            return $text;
         }
 
-        $parts = preg_split('/([\p{L}\'’]+)/u', $sentence, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('/([\p{L}\'’]+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
 
         if ($parts === false) {
-            return $sentence;
+            return $text;
         }
 
         $headIndex = $this->findHeadIndex($parts);
 
         if ($headIndex === null) {
-            return $sentence;
+            return $text;
         }
 
         $head = $parts[$headIndex];

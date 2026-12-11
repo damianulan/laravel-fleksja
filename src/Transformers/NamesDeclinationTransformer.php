@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fleksja\Transformers;
 
+use Fleksja\Abstracts\AbstractDeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
 
 final class NamesDeclinationTransformer extends AbstractDeclinationTransformer
@@ -123,20 +124,20 @@ final class NamesDeclinationTransformer extends AbstractDeclinationTransformer
         'wróbel' => ['wróbla', 'wróblowi', 'wróbla', 'wróblem', 'wróblu', 'wróblu'],
     ];
 
-    public function transform(string $name, GrammaticalCase $case): string
+    public function transform(string $text, GrammaticalCase $case): string
     {
-        if ($case === GrammaticalCase::Nominative || trim($name) === '') {
-            return $name;
+        if ($case === GrammaticalCase::Nominative || trim($text) === '') {
+            return $text;
         }
 
-        $parts = preg_split('/(\s+)/u', $name, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('/(\s+)/u', $text, -1, PREG_SPLIT_DELIM_CAPTURE);
         if ($parts === false) {
-            return $name;
+            return $text;
         }
 
         $first = $this->firstWordIndex($parts);
         if ($first === null) {
-            return $name;
+            return $text;
         }
 
         $female = $this->isFemale($parts, $first);
@@ -153,6 +154,49 @@ final class NamesDeclinationTransformer extends AbstractDeclinationTransformer
         }
 
         return implode('', $parts);
+    }
+
+    public function supports(string $text): bool
+    {
+        $parts = preg_split('/\s+/u', trim($text));
+
+        if ($parts === false || count($parts) < 2) {
+            return false;
+        }
+
+        [, $givenName] = $this->wordAffixes($parts[0]);
+        $givenName = $this->lower($givenName);
+
+        if (! $this->isKnownGivenNameValue($givenName)) {
+            [, $surname] = $this->wordAffixes($parts[array_key_last($parts)]);
+
+            return count($parts) === 2
+                && preg_match('/(?:ski|cki|dzki|ska|cka|dzka)$/u', $this->lower($surname)) === 1;
+        }
+
+        if (count($parts) === 2) {
+            return true;
+        }
+
+        foreach (array_slice($parts, 1, -1) as $middlePart) {
+            [, $middleName] = $this->wordAffixes($middlePart);
+            $middleName = $this->lower($middleName);
+
+            if (! $this->isKnownGivenNameValue($middleName)
+                && ! in_array($middleName, ['da', 'de', 'del', 'di', 'van', 'von'], true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function isKnownGivenNameValue(string $name): bool
+    {
+        return isset(self::GIVEN_NAMES[$name])
+            || in_array($name, self::MALE_NAMES_ENDING_A, true)
+            || in_array($name, self::INDECLINABLE_FEMALE_NAMES, true)
+            || in_array($name, self::AMBIGUOUS_GIVEN_NAMES, true);
     }
 
     /** @param list<string> $parts */

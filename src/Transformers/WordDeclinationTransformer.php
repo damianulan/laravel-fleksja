@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Fleksja\Transformers;
 
+use Fleksja\Abstracts\AbstractDeclinationTransformer;
 use Fleksja\Enums\GrammaticalCase;
 use Fleksja\Enums\GrammaticalGender;
 
@@ -119,17 +120,17 @@ final class WordDeclinationTransformer extends AbstractDeclinationTransformer
         'student', 'tata',
     ];
 
-    public function transform(string $word, GrammaticalCase $case): string
+    public function transform(string $text, GrammaticalCase $case): string
     {
-        if ($case === GrammaticalCase::Nominative || trim($word) === '' || ! $this->containsLetter($word)) {
-            return $word;
+        if ($case === GrammaticalCase::Nominative || trim($text) === '' || ! $this->containsLetter($text)) {
+            return $text;
         }
 
-        if (preg_match('/\s/u', trim($word)) === 1) {
-            return $word;
+        if (preg_match('/\s/u', trim($text)) === 1) {
+            return $text;
         }
 
-        [$prefix, $core, $suffix] = $this->wordAffixes($word);
+        [$prefix, $core, $suffix] = $this->wordAffixes($text);
         $name = $this->lower($core);
 
         if (isset(self::WORDS[$name])) {

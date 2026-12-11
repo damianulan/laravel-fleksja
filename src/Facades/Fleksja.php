@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Fleksja\Facades;
 
+use Fleksja\Services\Base\GrammarService;
 use Illuminate\Support\Facades\Facade;
 
+/**
+ * @mixin GrammarService
+ */
 class Fleksja extends Facade
 {
     /**
@@ -13,6 +17,6 @@ class Fleksja extends Facade
      */
     public static function getFacadeAccessor(): string
     {
-        return 'fleksja';
+        return GrammarService::class;
     }
 }
