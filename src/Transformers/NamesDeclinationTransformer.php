@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Fleksja\Transformers;
 
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Contracts\DeclinationTransformer;
 
-final class NamesDeclinationTransformer implements DeclinationTransformer
+final class NamesDeclinationTransformer extends AbstractDeclinationTransformer
 {
     /**
      * Irregular and common given names. Forms: G, D, A, I, L, V.
@@ -437,163 +436,8 @@ final class NamesDeclinationTransformer implements DeclinationTransformer
         return $this->declineANoun($stem . 'a', $case, false);
     }
 
-    private function declineANoun(string $name, GrammaticalCase $case, bool $givenName): string
-    {
-        if (! $this->endsWith($name, 'a')) {
-            return $name;
-        }
-
-        $stem = mb_substr($name, 0, -1);
-
-        return match ($case) {
-            GrammaticalCase::Genitive => $this->feminineGenitive($stem, $givenName),
-            GrammaticalCase::Dative, GrammaticalCase::Locative => $this->feminineDative($stem, $givenName),
-            GrammaticalCase::Accusative => $stem . 'ę',
-            GrammaticalCase::Instrumental => $stem . 'ą',
-            GrammaticalCase::Vocative => $givenName ? $stem . 'o' : $name,
-            default => $name,
-        };
-    }
-
-    private function feminineGenitive(string $stem, bool $givenName): string
-    {
-        if ($this->endsWith($stem, 'i')) {
-            return $stem . ($givenName ? 'i' : '');
-        }
-
-        return $stem . (preg_match('/(?:g|k|l|j)$/u', $stem) === 1 ? 'i' : 'y');
-    }
-
-    private function feminineDative(string $stem, bool $givenName): string
-    {
-        if ($this->endsWith($stem, 'i')) {
-            return $stem . ($givenName ? 'i' : '');
-        }
-
-        if (preg_match('/(?:j|l)$/u', $stem) === 1) {
-            return $stem . 'i';
-        }
-
-        if (preg_match('/(?:cz|sz|rz|ż)$/u', $stem) === 1) {
-            return $stem . 'y';
-        }
-
-        return $this->palatalise($stem) . 'e';
-    }
-
-    private function palatalise(string $stem): string
-    {
-        $replacements = [
-            '/ch$/u' => 'sz', '/g$/u' => 'dz', '/k$/u' => 'c', '/t$/u' => 'ci',
-            '/d$/u' => 'dzi', '/r$/u' => 'rz', '/ł$/u' => 'l', '/n$/u' => 'ni',
-            '/s$/u' => 'si', '/z$/u' => 'zi', '/w$/u' => 'wi', '/f$/u' => 'fi',
-            '/m$/u' => 'mi', '/p$/u' => 'pi', '/b$/u' => 'bi',
-        ];
-
-        foreach ($replacements as $pattern => $replacement) {
-            if (preg_match($pattern, $stem) === 1) {
-                return (string) preg_replace($pattern, $replacement, $stem);
-            }
-        }
-
-        return $stem;
-    }
-
     private function declineConsonant(string $name, GrammaticalCase $case): string
     {
-        $stem = preg_match('/[^aeiouyąęó]ek$/u', $name) === 1
-            ? (string) preg_replace('/e([^e]*)k$/u', '$1k', $name)
-            : $name;
-        $obliqueStem = $this->softenFinalConsonant($stem);
-        $hasSoftFinalConsonant = $obliqueStem !== $stem;
-
-        return match ($case) {
-            GrammaticalCase::Genitive, GrammaticalCase::Accusative => $obliqueStem . 'a',
-            GrammaticalCase::Dative => $obliqueStem . 'owi',
-            GrammaticalCase::Instrumental => $obliqueStem . (preg_match('/[kg]$/u', $stem) === 1 ? 'iem' : 'em'),
-            GrammaticalCase::Locative, GrammaticalCase::Vocative => $hasSoftFinalConsonant
-                ? $obliqueStem . 'u'
-                : $this->locative($stem),
-            default => $name,
-        };
-    }
-
-    private function softenFinalConsonant(string $stem): string
-    {
-        $replacements = [
-            '/dź$/u' => 'dzi',
-            '/ć$/u' => 'ci',
-            '/ń$/u' => 'ni',
-            '/ś$/u' => 'si',
-            '/ź$/u' => 'zi',
-        ];
-
-        foreach ($replacements as $pattern => $replacement) {
-            if (preg_match($pattern, $stem) === 1) {
-                return (string) preg_replace($pattern, $replacement, $stem);
-            }
-        }
-
-        return $stem;
-    }
-
-    private function locative(string $stem): string
-    {
-        if (preg_match('/(?:c|cz|dz|dż|j|l|rz|sz|ż|ć|dź|ń|ś|ź|k|g|ch)$/u', $stem) === 1) {
-            return $stem . 'u';
-        }
-
-        return $this->palatalise($stem) . 'e';
-    }
-
-    /** @return array{string, string, string} */
-    private function wordAffixes(string $value): array
-    {
-        $matched = preg_match('/^([^\p{L}]*)([\p{L}\'’]+)([^\p{L}]*)$/u', $value, $matches);
-
-        if ($matched !== 1) {
-            return ['', $value, ''];
-        }
-
-        return [$matches[1], $matches[2], $matches[3]];
-    }
-
-    private function containsLetter(string $value): bool
-    {
-        return preg_match('/\p{L}/u', $value) === 1;
-    }
-
-    private function lower(string $value): string
-    {
-        return mb_strtolower($value);
-    }
-
-    private function upper(string $value): string
-    {
-        return mb_strtoupper($value);
-    }
-
-    private function endsWith(string $value, string $suffix): bool
-    {
-        return $suffix === '' || mb_substr($value, -mb_strlen($suffix)) === $suffix;
-    }
-
-    private function copyCase(string $declined, string $source): string
-    {
-        if ($source === $this->upper($source)) {
-            return $this->upper($declined);
-        }
-
-        $sourceChars = preg_split('//u', $source, -1, PREG_SPLIT_NO_EMPTY);
-        $resultChars = preg_split('//u', $declined, -1, PREG_SPLIT_NO_EMPTY);
-
-        if ($sourceChars !== false && $sourceChars !== [] && $resultChars !== false && $resultChars !== []
-            && $sourceChars[0] === $this->upper($sourceChars[0])) {
-            $resultChars[0] = $this->upper($resultChars[0]);
-
-            return implode('', $resultChars);
-        }
-
-        return $declined;
+        return $this->declineConsonantNoun($name, $case, true, 'a');
     }
 }
