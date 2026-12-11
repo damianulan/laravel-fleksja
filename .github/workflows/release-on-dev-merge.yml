@@ -1,0 +1,229 @@
+name: Release merged pull request
+
+on:
+  pull_request:
+    branches:
+      - v1
+    types:
+      - closed
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-v1
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out v1
+        uses: actions/checkout@v4
+        with:
+          ref: v1
+          fetch-depth: 0
+
+      - name: Determine next version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          latest_tag="$(gh api "repos/${GH_REPO}/releases/latest" --jq '.tag_name' 2>/dev/null || true)"
+          latest_version="${latest_tag#v}"
+
+          if [ -z "${latest_version}" ]; then
+            latest_version="$(jq -r '.version' composer.json)"
+          fi
+
+          if ! [[ "${latest_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a semantic version, received: ${latest_version}" >&2
+            exit 1
+          fi
+
+          published=false
+
+          if [ -n "${latest_tag}" ]; then
+            latest_tag_commit="$(git rev-parse --verify "refs/tags/${latest_tag}^{commit}" 2>/dev/null || true)"
+
+            if [ -n "${latest_tag_commit}" ] && git merge-base --is-ancestor "${MERGE_COMMIT_SHA}" "${latest_tag_commit}"; then
+              published=true
+            fi
+          fi
+
+          if [ "${published}" = true ]; then
+            next_version="${latest_version}"
+            release_type="published"
+            summary_base_tag="${latest_tag}"
+          else
+            IFS='.' read -r major minor patch <<< "${latest_version}"
+            merge_commit_message="$(git log -1 --format=%s "${MERGE_COMMIT_SHA}")"
+            normalized_message="${merge_commit_message,,}"
+
+            case "${normalized_message}" in
+              major*)
+                next_version="$((major + 1)).0.0"
+                release_type="major"
+                ;;
+              feature*)
+                next_version="${major}.$((minor + 1)).0"
+                release_type="feature"
+                ;;
+              patch*)
+                next_version="${major}.${minor}.$((patch + 1))"
+                release_type="patch"
+                ;;
+              *)
+                next_version="${major}.${minor}.$((patch + 1))"
+                release_type="patch"
+                ;;
+            esac
+
+            summary_base_tag="${latest_tag}"
+
+            if [ "${release_type}" = feature ]; then
+              summary_base_tag="$(
+                for tag in $(git tag --merged "${MERGE_COMMIT_SHA}" --sort=-version:refname); do
+                  version="${tag#v}"
+
+                  if [[ "${version}" =~ ^([0-9]+)\.([0-9]+)\.0$ ]] &&
+                    [ "${BASH_REMATCH[1]}" -eq "${major}" ] &&
+                    [ "${BASH_REMATCH[2]}" -le "${minor}" ]; then
+                    echo "${tag}"
+                    break
+                  fi
+                done
+              )"
+            elif [ "${release_type}" = major ]; then
+              summary_base_tag="$(
+                for tag in $(git tag --merged "${MERGE_COMMIT_SHA}" --sort=-version:refname); do
+                  version="${tag#v}"
+
+                  if [[ "${version}" =~ ^([0-9]+)\.0\.0$ ]] &&
+                    [ "${BASH_REMATCH[1]}" -le "${major}" ]; then
+                    echo "${tag}"
+                    break
+                  fi
+                done
+              )"
+            fi
+
+            echo "Merge commit '${merge_commit_message}' increments ${latest_version} to ${next_version}."
+          fi
+
+          echo "version=${next_version}" >> "${GITHUB_OUTPUT}"
+          echo "published=${published}" >> "${GITHUB_OUTPUT}"
+          echo "release_type=${release_type}" >> "${GITHUB_OUTPUT}"
+          echo "summary_base_tag=${summary_base_tag}" >> "${GITHUB_OUTPUT}"
+
+      - name: Update composer version
+        if: steps.version.outputs.published != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git pull --rebase origin v1
+          sed -i -E "s/^(    \"version\": )\"[^\"]+\"/\1\"${VERSION}\"/" composer.json
+
+      - name: Generate changelog
+        if: steps.version.outputs.published != 'true'
+        env:
+          MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          RELEASE_TYPE: ${{ steps.version.outputs.release_type }}
+          SUMMARY_BASE_TAG: ${{ steps.version.outputs.summary_base_tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          release_notes="${RUNNER_TEMP}/release-notes.md"
+          previous_changelog="$(mktemp)"
+          summary_commits="$(mktemp)"
+
+          if [ -f changelog.md ]; then
+            sed '1{/^# Changelog$/d;}' changelog.md | sed '1{/^$/d;}' > "${previous_changelog}"
+          fi
+
+          summary_base_commit=""
+
+          if [ -n "${SUMMARY_BASE_TAG}" ]; then
+            summary_base_commit="$(git rev-parse "${SUMMARY_BASE_TAG}^{commit}")"
+          fi
+
+          git tag --merged "${MERGE_COMMIT_SHA}" --sort=version:refname | while IFS= read -r tag; do
+            tag_version="${tag#v}"
+
+            if ! [[ "${tag_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || [ "${tag}" = "${SUMMARY_BASE_TAG}" ]; then
+              continue
+            fi
+
+            tag_commit="$(git rev-parse "${tag}^{commit}")"
+
+            if [ -n "${summary_base_commit}" ] &&
+              ! git merge-base --is-ancestor "${summary_base_commit}" "${tag_commit}"; then
+              continue
+            fi
+
+            echo "${tag_commit}"
+          done > "${summary_commits}"
+
+          git rev-parse "${MERGE_COMMIT_SHA}^{commit}" >> "${summary_commits}"
+
+          {
+            echo "## ${VERSION} ($(date -u +%F))"
+            echo
+            echo "${RELEASE_TYPE^} release containing:"
+            echo
+
+            awk '!seen[$0]++' "${summary_commits}" | while IFS= read -r commit; do
+              message="$(git log -1 --format=%s "${commit}")"
+              normalized_message="${message,,}"
+
+              case "${normalized_message}" in
+                "chore: release "*|"chore: bump version to "*)
+                  continue
+                  ;;
+              esac
+
+              echo "- ${message}"
+            done
+          } > "${release_notes}"
+
+          {
+            echo '# Changelog'
+            echo
+            cat "${release_notes}"
+
+            if [ -s "${previous_changelog}" ]; then
+              echo
+              cat "${previous_changelog}"
+            fi
+          } > changelog.md
+
+          rm "${previous_changelog}" "${summary_commits}"
+
+      - name: Commit release files
+        if: steps.version.outputs.published != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add composer.json changelog.md
+
+          if git diff --cached --quiet; then
+            echo "Release files already contain version ${VERSION}."
+            exit 0
+          fi
+
+          git commit -m "chore: release ${VERSION}"
+          git push origin HEAD:v1
+
+      - name: Publish GitHub release
+        if: steps.version.outputs.published != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          MERGE_COMMIT_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "${VERSION}" --notes-file "${RUNNER_TEMP}/release-notes.md" --target "${MERGE_COMMIT_SHA}" --title "${VERSION}"

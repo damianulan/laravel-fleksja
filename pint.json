@@ -1,0 +1,77 @@
+{
+    "preset": "psr12",
+    "exclude": [
+        "bootstrap/cache",
+        "node_modules",
+        "public",
+        "storage",
+        "resources",
+        "docs",
+        "vendor"
+    ],
+    "notName": ["*.blade.php", "/^(?:[^.]+|\\.[^.]+)$/"],
+    "rules": {
+        "array_syntax": {
+            "syntax": "short"
+        },
+        "declare_strict_types": true,
+        "php_unit_method_casing": {
+            "case": "camel_case"
+        },
+        "magic_method_casing": true,
+        "native_function_casing": true,
+        "native_type_declaration_casing": true,
+        "no_unused_imports": true,
+        "nullable_type_declaration_for_default_null_value": true,
+        "ordered_class_elements": {
+            "order": [
+                "use_trait",
+
+                "case",
+
+                "constant_public",
+                "constant_protected",
+                "constant_private",
+
+                "property_public",
+                "property_protected",
+                "property_private",
+
+                "construct",
+
+                "method_public",
+                "method_protected",
+                "method_private"
+            ],
+            "sort_algorithm": "none"
+        },
+        "phpdoc_scalar": true,
+        "phpdoc_trim": true,
+        "phpdoc_types": true,
+        "phpdoc_var_annotation_correct_order": true,
+        "concat_space": {
+            "spacing": "one"
+        },
+        "class_attributes_separation": {
+            "elements": {
+                "method": "one"
+            }
+        },
+        "binary_operator_spaces": {
+            "default": "at_least_single_space",
+            "operators": {
+                "|": "at_least_single_space"
+            }
+        },
+        "new_with_parentheses": {
+            "anonymous_class": true,
+            "named_class": false
+        },
+        "no_multiple_statements_per_line": true,
+        "single_line_empty_body": true,
+        "braces_position": {
+            "allow_single_line_anonymous_functions": true,
+            "allow_single_line_empty_anonymous_classes": true
+        }
+    }
+}
