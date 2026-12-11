@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Fleksja\Abstracts;
 
-use Fleksja\Contracts\DeclinationTransformer;
+use Fleksja\Contracts\DeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
 use Fleksja\Enums\GrammaticalGender;
 
-abstract class AbstractDeclinationTransformer implements DeclinationTransformer
+abstract class AbstractDeclensionTransformer implements DeclensionTransformer
 {
     abstract public function transform(string $text, GrammaticalCase $case): string;
 

@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Fleksja\Tests\Transformers;
 
-use Fleksja\Contracts\DeclinationTransformer;
+use Fleksja\Contracts\DeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\Declination\WordDeclinationTransformer;
+use Fleksja\Transformers\Declension\WordDeclensionTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class WordDeclinationTransformerTest extends TestCase
+final class WordDeclensionTransformerTest extends TestCase
 {
     #[DataProvider('words')]
     public function testItDeclinesSingleWords(
@@ -18,19 +18,19 @@ final class WordDeclinationTransformerTest extends TestCase
         GrammaticalCase $case,
         string $expected,
     ): void {
-        self::assertSame($expected, (new WordDeclinationTransformer)->transform($word, $case));
+        self::assertSame($expected, (new WordDeclensionTransformer)->transform($word, $case));
     }
 
-    public function testItImplementsDeclinationTransformerContract(): void
+    public function testItImplementsDeclensionTransformerContract(): void
     {
-        self::assertInstanceOf(DeclinationTransformer::class, new WordDeclinationTransformer);
+        self::assertInstanceOf(DeclensionTransformer::class, new WordDeclensionTransformer);
     }
 
     public function testTransformUsesTextAsNamedParameter(): void
     {
         self::assertSame(
             'kota',
-            (new WordDeclinationTransformer)->transform(text: 'kot', case: GrammaticalCase::Genitive),
+            (new WordDeclensionTransformer)->transform(text: 'kot', case: GrammaticalCase::Genitive),
         );
     }
 

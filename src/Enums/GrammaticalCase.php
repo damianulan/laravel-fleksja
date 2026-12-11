@@ -60,6 +60,6 @@ enum GrammaticalCase: string
      */
     public static function workingValues(): array
     {
-        return array_map(fn(self $case): string => $case->value, self::workingCases());
+        return array_map(fn (self $case): string => $case->value, self::workingCases());
     }
 }

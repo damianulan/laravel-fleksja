@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Fleksja\Tests\Transformers;
 
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\Declination\NamesDeclinationTransformer;
+use Fleksja\Transformers\Declension\NamesDeclensionTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class NamesDeclinationTransformerTest extends TestCase
+final class NamesDeclensionTransformerTest extends TestCase
 {
     #[DataProvider('names')]
     public function testItDeclinesFullPolishNames(
@@ -17,7 +17,7 @@ final class NamesDeclinationTransformerTest extends TestCase
         GrammaticalCase $case,
         string $expected,
     ): void {
-        self::assertSame($expected, (new NamesDeclinationTransformer)->transform($name, $case));
+        self::assertSame($expected, (new NamesDeclensionTransformer)->transform($name, $case));
     }
 
     /** @return iterable<string, array{string, GrammaticalCase, string}> */

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace Fleksja\Tests\Transformers;
 
-use Fleksja\Contracts\DeclinationTransformer;
+use Fleksja\Contracts\DeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\Declination\SentenceDeclinationTransformer;
+use Fleksja\Transformers\Declension\SentenceDeclensionTransformer;
+use Fleksja\Transformers\Declension\WordDeclensionTransformer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class SentenceDeclinationTransformerTest extends TestCase
+final class SentenceDeclensionTransformerTest extends TestCase
 {
     #[DataProvider('sentences')]
     public function testItDeclinesNominalPhrases(
@@ -18,12 +19,12 @@ final class SentenceDeclinationTransformerTest extends TestCase
         GrammaticalCase $case,
         string $expected,
     ): void {
-        self::assertSame($expected, (new SentenceDeclinationTransformer)->transform($sentence, $case));
+        self::assertSame($expected, $this->transformer()->transform($sentence, $case));
     }
 
-    public function testItImplementsDeclinationTransformerContract(): void
+    public function testItImplementsDeclensionTransformerContract(): void
     {
-        self::assertInstanceOf(DeclinationTransformer::class, new SentenceDeclinationTransformer);
+        self::assertInstanceOf(DeclensionTransformer::class, $this->transformer());
     }
 
     /** @return iterable<string, array{string, GrammaticalCase, string}> */
@@ -62,5 +63,10 @@ final class SentenceDeclinationTransformerTest extends TestCase
         yield 'empty input' => ['', GrammaticalCase::Genitive, ''];
         yield 'punctuation-only input' => ['...', GrammaticalCase::Genitive, '...'];
         yield 'invalid UTF-8 input' => ["\xFF", GrammaticalCase::Genitive, "\xFF"];
+    }
+
+    private function transformer(): SentenceDeclensionTransformer
+    {
+        return new SentenceDeclensionTransformer(new WordDeclensionTransformer);
     }
 }

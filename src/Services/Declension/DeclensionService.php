@@ -2,31 +2,31 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Services\Declination;
+namespace Fleksja\Services\Declension;
 
-use Fleksja\Contracts\DeclinationTransformer;
+use Fleksja\Contracts\DeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
-use Fleksja\Transformers\Declination\NamesDeclinationTransformer;
-use Fleksja\Transformers\Declination\SentenceDeclinationTransformer;
-use Fleksja\Transformers\Declination\WordDeclinationTransformer;
+use Fleksja\Transformers\Declension\NamesDeclensionTransformer;
+use Fleksja\Transformers\Declension\SentenceDeclensionTransformer;
+use Fleksja\Transformers\Declension\WordDeclensionTransformer;
 
-class DeclinationService
+class DeclensionService
 {
     public function __construct(
-        private NamesDeclinationTransformer $names,
-        private WordDeclinationTransformer $word,
-        private SentenceDeclinationTransformer $sentence,
+        private NamesDeclensionTransformer $names,
+        private WordDeclensionTransformer $word,
+        private SentenceDeclensionTransformer $sentence,
     ) {}
 
     public function transformWithType(string $text, string $type): string
     {
         if (!in_array($type, GrammaticalCase::workingValues())) {
-            throw new \LogicException("Unexpected declination type: $type");
+            throw new \LogicException("Unexpected declension type: $type");
         }
         return $this->getTransformer($text)->$type($text);
     }
 
-    private function getTransformer(string $text): DeclinationTransformer
+    private function getTransformer(string $text): DeclensionTransformer
     {
         $wordCount = preg_match_all('/[\p{L}]+(?:[-\'’][\p{L}]+)*/u', $text);
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Fleksja\Contracts;
 
-interface DeclinationTransformer
+interface DeclensionTransformer
 {
     /**
      * Declines the given text into the genitive case (kogo? czego?).

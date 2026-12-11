@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Transformers\Declination;
+namespace Fleksja\Transformers\Declension;
 
-use Fleksja\Abstracts\AbstractDeclinationTransformer;
+use Fleksja\Abstracts\AbstractDeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
 
-final class NamesDeclinationTransformer extends AbstractDeclinationTransformer
+final class NamesDeclensionTransformer extends AbstractDeclensionTransformer
 {
     /**
      * Irregular and common given names. Forms: G, D, A, I, L, V.

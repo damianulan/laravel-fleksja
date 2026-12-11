@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Transformers\Declination;
+namespace Fleksja\Transformers\Declension;
 
-use Fleksja\Abstracts\AbstractDeclinationTransformer;
+use Fleksja\Abstracts\AbstractDeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
 use Fleksja\Enums\GrammaticalGender;
 
-final class SentenceDeclinationTransformer extends AbstractDeclinationTransformer
+final class SentenceDeclensionTransformer extends AbstractDeclensionTransformer
 {
     /** @var list<string> */
     private const UNINFLECTED_TOKENS = [
@@ -25,7 +25,7 @@ final class SentenceDeclinationTransformer extends AbstractDeclinationTransforme
     ];
 
     public function __construct(
-        private readonly WordDeclinationTransformer $words
+        private readonly WordDeclensionTransformer $words
     ) {}
 
     public function transform(string $text, GrammaticalCase $case): string

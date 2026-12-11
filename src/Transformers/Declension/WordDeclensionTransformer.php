@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Fleksja\Transformers\Declination;
+namespace Fleksja\Transformers\Declension;
 
-use Fleksja\Abstracts\AbstractDeclinationTransformer;
+use Fleksja\Abstracts\AbstractDeclensionTransformer;
 use Fleksja\Enums\GrammaticalCase;
 use Fleksja\Enums\GrammaticalGender;
 
-final class WordDeclinationTransformer extends AbstractDeclinationTransformer
+final class WordDeclensionTransformer extends AbstractDeclensionTransformer
 {
     /**
      * Lexemes whose gender, animacy or oblique stem cannot be inferred from spelling.
